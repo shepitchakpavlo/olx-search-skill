@@ -17,17 +17,28 @@ PAGE_RE = re.compile(r'[?&]page=(\d+)')   # [^\\"]*page=(\d+)\\" ламаєть�
 cookies = {}
 _local = threading.local()   # keep-alive: окрема Session на потік (TLS-handshake лише раз)
 
+OLX_DOMAINS = ('olx.ua', 'olx.io')   # куки з інших доменів у jar не застосовуємо (не слати чужі креденшели на OLX)
+
 def load_cookies(path):
     if not os.path.exists(path):
         print(f"Увага: немає файлу кук {path} — продовжую без кук "
               f"(curl_cffi емулює TLS Chrome, працює без кук, 2026-08)", file=sys.stderr)
         return
+    skipped = 0
     for line in open(path):
         if line.startswith('#') or not line.strip():
             continue
         p = line.strip().split('\t')
-        if len(p) >= 7:
-            cookies[p[5]] = p[6]
+        if len(p) < 7:
+            continue
+        dom = p[0].lstrip('.').lower()
+        if not any(dom == d or dom.endswith('.' + d) for d in OLX_DOMAINS):
+            skipped += 1
+            continue
+        cookies[p[5]] = p[6]
+    if skipped:
+        print(f"Увага: пропущено {skipped} кук(и) з доменів, не пов'язаних з OLX",
+              file=sys.stderr)
 
 def get(url, retries=2):
     for i in range(retries + 1):
