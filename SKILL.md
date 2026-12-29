@@ -168,7 +168,7 @@ OLX ріже видачу після ~1000 результатів (25 сторі
 Коли curl_cffi не проходить (403/captcha): `browser_exec`.
 1. `goto_url(search_url)` + `wait_for_load()`. Картки: `[data-testid="ad-card-title"]` → `a[data-testid="card-title-link"]`, ціна `[data-testid="ad-price"]`, локація `[data-testid="location-date"]`.
 2. Деталі багатьох: з однієї вкладки `Promise.all(urls.map(u => fetch(u, {credentials:'include'})))`, потім `DOMParser` + `script[type="application/ld+json"]` (назва/ціна/опис). `__NEXT_DATA__` може бути урізаним (без user/location).
-3. Пагінація: `data-testid="pagination-forward"` → href (склеїти з доменом), пауза 2-3 с між сторінками; ~1 сторінка / 2-3 с, без паралельних вкладок (капча). Перший запуск може спинитись на «Allow remote debugging?» — клікнути Allow.
+3. Пагінація: `data-testid="pagination-forward"` → href (склеїти з доменом), пауза 2-3 с між сторінками; ~1 сторінка / 2-3 с, без паралельних вкладок (капча). Перший запуск може показати системний запит «Allow remote debugging?» — цей запит дає інструменту повний контроль над вкладками браузера. Не натискати його самостійно: пояснити користувачу, що це означає, і продовжити лише після його явного дозволу.
 4. Chrome/Steel часто блокуються OLX на рівні ассетів (403/таймаут) — працює Dia/CDP-контекст; якщо браузер недоступний — не зациклюйся, повертайся до curl_cffi.
 
 ## Верифікація
